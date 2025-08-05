@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asistente de Voz - Restaurante</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+      color: #d62828;
+    }
+
+    #status {
+      margin-bottom: 1rem;
+      font-weight: bold;
+      color: #003049;
+    }
+
+    #start {
+      background: #f77f00;
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    #start:hover {
+      background: #fcbf49;
+    }
+
+    #conversation {
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto;
+      max-height: 400px;
+    }
+
+    .message {
+      margin-bottom: 1rem;
+    }
+
+    .user {
+      text-align: right;
+      color: #003049;
+    }
+
+    .bot {
+      text-align: left;
+      color: #6a040f;
+    }
+
+    audio {
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 500px) {
+      #start {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎙 Asistente del Restaurante</h1>
+  <div id="status">Esperando tu mensaje...</div>
+  <button id="start">Hablar</button>
+  <audio id="respuesta" controls></audio>
+
+  <div id="conversation"></div>
+
+  <script>
+    const btn = document.getElementById('start');
+    const status = document.getElementById('status');
+    const audio = document.getElementById('respuesta');
+    const conversation = document.getElementById('conversation');
+
+    btn.onclick = async () => {
+      status.innerText = "🎤 Escuchando... hablá ahora";
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = e => chunks.push(e.data);
+
+recorder.onstop = async () => {
+  status.innerText = "⏳ Procesando tu mensaje...";
+  const blob = new Blob(chunks, { type: 'audio/webm' });
+  const form = new FormData();
+  form.append('audio', blob, 'input.webm');
+
+  try {
+    const res = await fetch('/process', {
+      method: 'POST',
+      body: form
+    });
+
+    const result = await res.json();
+
+    // Mostrar mensajes en pantalla
+    addMessage(result.textoUsuario, "user");
+    addMessage("IA: " + result.textoRespuesta, "bot");
+
+    // Convertir base64 a audio
+    audio.src = `data:audio/mpeg;base64,${result.audio}`;
+    audio.play();
+
+    status.innerText = "✅ Respuesta lista";
+  } catch (error) {
+    status.innerText = "⚠️ Error al procesar el audio.";
+    console.error("Error:", error);
+  }
+};
+
+
+      recorder.start();
+      setTimeout(() => {
+        recorder.stop();
+        status.innerText = "🎧 Dejaste de hablar";
+      }, 5000);
+    };
+
+    function addMessage(text, role) {
+      const div = document.createElement("div");
+      div.classList.add("message");
+      div.classList.add(role);
+      div.textContent = text;
+      conversation.appendChild(div);
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+  </script>
+</body>
+</html>

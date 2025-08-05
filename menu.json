@@ -1,0 +1,7 @@
+[
+  { "nombre": "Pizza Muzzarella", "categorias": ["pizza", "muzzarella"] },
+  { "nombre": "Pizza Napolitana", "categorias": ["pizza", "napolitana"] },
+  { "nombre": "Empanadas de Carne", "categorias": ["empanada", "carne"] },
+  { "nombre": "Empanadas de Pollo", "categorias": ["empanada", "pollo"] },
+  { "nombre": "Coca-Cola 1.5L", "categorias": ["bebida", "coca", "coca-cola"] }
+]
